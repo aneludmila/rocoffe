@@ -79,7 +79,7 @@
       <div class="brand">RoC<span class="wordmark-initial">o</span>ffee</div>
       <h1 id="title">Confirmando seu pagamento...</h1>
       <p class="status" id="message">
-        Só um instante enquanto conferimos o retorno do Mercado Pago.
+        Só um instante enquanto conferimos a confirmação do seu pagamento.
       </p>
       <a class="btn" href="minha-conta.html">Ir para minha conta</a>
     </main>
@@ -143,37 +143,48 @@
       if (!user) location.href = `login.html?next=${next}`;
       else {
         const params = new URLSearchParams(location.search);
-        const paymentId =
-          params.get("payment_id") || params.get("collection_id");
-        const result = params.get("resultado");
+        const legacyId = params.get("payment_id") || params.get("collection_id");
         const title = document.querySelector("#title");
         const message = document.querySelector("#message");
-        if (paymentId) {
+        const show = (t, m) => { title.textContent = t; message.textContent = m; };
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+        if (legacyId) {
+          // Links antigos do Mercado Pago.
           const { data, error } = await supabase.functions.invoke(
             "verify-mercado-pago-payment",
-            { body: { payment_id: paymentId } },
+            { body: { payment_id: legacyId } },
           );
-          if (!error && data?.status === "active") {
-            title.textContent = "Pagamento aprovado!";
-            message.textContent =
-              "Sua primeira experiência RoCoffee está confirmada.";
-          } else if (!error && data?.status === "pending_payment") {
-            title.textContent = "Pagamento em análise.";
-            message.textContent =
-              "Assim que o Mercado Pago confirmar, sua assinatura será liberada.";
-          } else {
-            title.textContent = "Não conseguimos confirmar.";
-            message.textContent =
-              "Você pode tentar novamente pela sua área do cliente.";
-          }
-        } else if (result === "falha") {
-          title.textContent = "Pagamento não concluído.";
-          message.textContent =
-            "Nenhuma cobrança foi confirmada. Tente novamente na sua conta.";
+          if (!error && data?.status === "active")
+            show("Pagamento aprovado!", "Sua primeira experiência RoCoffee está confirmada.");
+          else if (!error && data?.status === "pending_payment")
+            show("Pagamento em análise.", "Assim que o pagamento for confirmado, sua assinatura será liberada.");
+          else
+            show("Não conseguimos confirmar.", "Você pode tentar novamente pela sua área do cliente.");
+        } else if (params.get("resultado") === "falha") {
+          show("Pagamento não concluído.", "Nenhuma cobrança foi confirmada. Tente novamente na sua conta.");
         } else {
-          title.textContent = "Pagamento pendente.";
-          message.textContent =
-            "Acompanhe a confirmação na sua área do cliente.";
+          // Retorno do Asaas. Voltar para cá NÃO prova pagamento: quem muda o status
+          // para "active" é o webhook. Aqui só consultamos o status até ele chegar.
+          let status = "pending_payment";
+          for (let i = 0; i < 10; i++) {
+            const { data } = await supabase
+              .from("subscriptions")
+              .select("status")
+              .eq("payment_provider", "asaas")
+              .order("updated_at", { ascending: false })
+              .limit(1)
+              .maybeSingle();
+            status = data?.status || "pending_payment";
+            if (status === "active" || status === "payment_failed") break;
+            await wait(3000);
+          }
+          if (status === "active")
+            show("Pagamento aprovado!", "Sua primeira experiência RoCoffee está confirmada.");
+          else if (status === "payment_failed")
+            show("Pagamento não aprovado.", "Nenhuma cobrança foi confirmada. Tente novamente na sua conta.");
+          else
+            show("Recebemos o seu retorno.", "Assim que o pagamento for confirmado, sua assinatura será liberada. Acompanhe pela sua área do cliente.");
         }
       }
     </script>
