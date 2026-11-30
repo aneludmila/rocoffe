@@ -376,7 +376,7 @@
               <button class="btn" type="submit">Criar minha conta</button>
             </form>
           </section>
-          <div id="feedback" class="feedback" aria-live="polite"></div>
+          <section id="complete-panel" class="hidden"><h1>Complete seu cadastro.</h1><p>Precisamos destes dados para emitir sua cobrança com segurança.</p><form id="complete-form" data-private><div class="field"><label for="complete-name">Nome completo</label><input id="complete-name" required autocomplete="name"></div><div class="field"><label for="complete-phone">Telefone com DDD</label><input id="complete-phone" required type="tel" autocomplete="tel"></div><div class="field"><label for="complete-cpf">CPF</label><input id="complete-cpf" required inputmode="numeric" maxlength="14" autocomplete="off" placeholder="000.000.000-00"></div><button class="btn" type="submit">Salvar cadastro</button></form><button type="button" id="complete-logout" class="assist-link">Sair da conta</button></section><div id="feedback" class="feedback" aria-live="polite"></div>
           <a class="back" href="index.html">← Voltar para a RoCoffee</a>
         </div>
       </section>
@@ -490,11 +490,11 @@
         newLink.classList.toggle("hidden", !invalid);
         document.getElementById("reset-submit").disabled = !ready;
       }
-      const panels = ["login", "cadastro", "forgot", "reset"];
+      const panels = ["login", "cadastro", "forgot", "reset", "complete"];
       function openPanel(name) {
         for (const p of panels) document.getElementById(p + "-panel").classList.toggle("hidden", p !== name);
         document.body.classList.toggle("recovery-view", name === "reset" || name === "forgot");
-        document.querySelector(".tabs").classList.toggle("hidden", name === "reset" || name === "forgot");
+        document.querySelector(".tabs").classList.toggle("hidden", name === "reset" || name === "forgot" || name === "complete");
         document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
         msg("");
       }
@@ -590,6 +590,7 @@
           } catch (profileError) {
             console.warn("Perfil não atualizado; login mantido.", profileError);
           }
+          if(!validCpf(data.user.user_metadata?.cpf)) { showComplete(data.user); return; }
           location.href = next;
         } catch (error) {
           msg("Falha de conexão ao entrar. Verifique sua internet e tente novamente.", "error");
@@ -636,7 +637,27 @@
           if (button) button.disabled = false;
         }
       };
-      if (!isReset && await currentUser()) location.href = next;
+      function showComplete(user){
+        openPanel("complete");
+        document.getElementById("complete-name").value=user.user_metadata?.full_name||"";
+        document.getElementById("complete-phone").value=user.user_metadata?.whatsapp||"";
+      }
+      document.getElementById("complete-logout").onclick=async()=>{await supabase.auth.signOut();openPanel("login");};
+      document.getElementById("complete-form").onsubmit=async(e)=>{
+        e.preventDefault();const button=e.submitter;button.disabled=true;
+        try{
+          const n=document.getElementById("complete-name").value.trim();
+          const w=document.getElementById("complete-phone").value.replace(/\D/g,"");
+          const cpf=document.getElementById("complete-cpf").value.replace(/\D/g,"");
+          if(n.split(/\s+/).length<2||!/^\d{10,11}$/.test(w)||!validCpf(cpf))return msg("Confira nome completo, telefone com DDD e CPF.", "error");
+          const {data,error}=await supabase.auth.updateUser({data:{full_name:n,whatsapp:w,cpf}});
+          if(error||!data?.user)return msg("Não foi possível salvar seu cadastro.", "error");
+          const {error:profileError}=await saveProfile(data.user.id,n,w);
+          if(profileError)return msg("Dados atualizados na conta, mas não no perfil. Tente salvar novamente.", "error");
+          location.href=next;
+        }catch(_){msg("Não foi possível salvar seu cadastro.", "error");}finally{button.disabled=false;}
+      };
+      if(!isReset){const u=await currentUser();if(u){if(!validCpf(u.user_metadata?.cpf))showComplete(u);else location.href=next;}}
     </script>
   <script type="module" src="./analytics.js"></script>
 </body>
