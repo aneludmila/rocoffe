@@ -44,27 +44,50 @@ Deno.serve(async(req:Request)=>{
    const resp=await fetch(base+path,{...init,headers:{...headers,...init.headers}});
    const raw=await resp.text();let parsed:any;
    try{parsed=JSON.parse(raw);}catch{parsed={};}
-   if(!resp.ok)throw new Error("Asaas "+resp.status);
+   if(!resp.ok){
+     // Registra só código/descrição do erro do Asaas (nunca a chave nem dados de pagamento).
+     console.error("Asaas API error",path,resp.status,JSON.stringify((parsed?.errors||[]).map((x:any)=>({code:x?.code,description:x?.description}))).slice(0,500));
+     throw Object.assign(new Error("Asaas "+resp.status),{status:resp.status});
+   }
    return parsed;
  }
  try {
    let {data:customer}=await admin.from("asaas_customers").select("customer_id").eq("user_id",user.id).maybeSingle();
+   const {data:profile}=await sb.from("profiles").select("full_name,whatsapp").eq("user_id",user.id).maybeSingle();
+   const fullName=String(profile?.full_name||user.user_metadata?.full_name||"").trim();
+   const cpf=String(user.user_metadata?.cpf||"").replace(/\D/g,"");
+   const phone=String(profile?.whatsapp||user.user_metadata?.whatsapp||"").replace(/\D/g,"");
+   function validCpf(n:string){if(!/^\d{11}$/.test(n)||/^(\d)\1{10}$/.test(n))return false;for(const len of [9,10]){let sum=0;for(let i=0;i<len;i++)sum+=Number(n[i])*(len+1-i);if((sum*10%11)%10!==Number(n[len]))return false;}return true;}
+   if(!validCpf(cpf))return reply(req,{code:"cpf_required",error:"Complete seu CPF no cadastro antes de pagar."},422);
+   if(fullName.split(/\s+/).length<2)return reply(req,{error:"Complete seu nome no cadastro antes de pagar."},422);
+   const customerData={name:fullName,email:user.email,cpfCnpj:cpf,...(/^\d{11}$/.test(phone)?{mobilePhone:phone}:/^\d{10}$/.test(phone)?{phone}:{}),externalReference:user.id,notificationDisabled:true};
    if(!customer){
-     const {data:profile}=await sb.from("profiles").select("full_name").eq("user_id",user.id).maybeSingle();
-     const fullName=String(profile?.full_name||user.user_metadata?.full_name||"").trim();
-     if(fullName.length<3)return reply(req,{error:"Complete seu nome no cadastro antes de pagar."},422);
-     const created=await asaas("/customers",{method:"POST",body:JSON.stringify({name:fullName,email:user.email,externalReference:user.id,notificationDisabled:true})});
+     const created=await asaas("/customers",{method:"POST",body:JSON.stringify(customerData)});
      if(!created.id)throw new Error("Asaas customer missing");
      const {error:customerErr}=await admin.from("asaas_customers").insert({user_id:user.id,customer_id:created.id});
      if(customerErr)throw customerErr;
      customer={customer_id:created.id};
+   }else{
+     await asaas("/customers/"+encodeURIComponent(customer.customer_id),{method:"PUT",body:JSON.stringify(customerData)});
    }
    const dueDate=new Date(Date.now()+3*86400000).toISOString().slice(0,10);
-   const charge=await asaas("/payments",{method:"POST",body:JSON.stringify({
+   const payload={
      customer:customer.customer_id,billingType:"UNDEFINED",value:price/100,dueDate,
      description:"RoCoffee — "+sub.plan+" (edição + frete)",
      externalReference:sub.id
-   })});
+   };
+   // Devolve o cliente ao site após pagar. Isto é só navegação: a confirmação do pagamento
+   // vem exclusivamente do webhook. Se o Asaas recusar o callback (ex.: domínio ainda não
+   // cadastrado na conta), a cobrança é criada sem redirecionamento em vez de falhar.
+   const site=origins.has(req.headers.get("origin")||"")?req.headers.get("origin")!:"https://rocoffee.netlify.app";
+   let charge:any;
+   try{
+     charge=await asaas("/payments",{method:"POST",body:JSON.stringify({...payload,callback:{successUrl:site+"/pagamento-retorno.html",autoRedirect:true}})});
+   }catch(e:any){
+     if(e?.status!==400)throw e;
+     console.warn("Asaas recusou o callback; criando cobrança sem redirecionamento");
+     charge=await asaas("/payments",{method:"POST",body:JSON.stringify(payload)});
+   }
    if(typeof charge.id!=="string"||typeof charge.invoiceUrl!=="string"||!charge.invoiceUrl.startsWith("https://"))throw new Error("Asaas charge incomplete");
    const {error:saveError}=await admin.from("asaas_charges").insert({
      subscription_id:sub.id,user_id:user.id,charge_id:charge.id,invoice_url:charge.invoiceUrl,
