@@ -351,8 +351,7 @@
                 ><input id="signup-name" required autocomplete="name" />
               </div>
               <div class="field">
-                <label>WhatsApp</label
-                ><input id="signup-whatsapp" required autocomplete="tel" />
+                <label for="signup-whatsapp">Telefone (WhatsApp)</label><input id="signup-whatsapp" type="tel" required autocomplete="tel" inputmode="tel" />
               </div>
               <div class="field">
                 <label>E-mail</label
@@ -363,17 +362,18 @@
                   autocomplete="email"
                 />
               </div>
+              <div class="field" data-private><label for="signup-cpf">CPF</label><input id="signup-cpf" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off" /><small>Utilizado para identificação do cliente e emissão de cobranças pelo Asaas.</small></div>
               <div class="field">
-                <label>Senha</label
+                <label>Criar senha</label
                 ><input
                   id="signup-password"
                   type="password"
                   required
-                  minlength="6"
+                  minlength="8"
                   autocomplete="new-password"
                 />
               </div>
-              <button class="btn">Criar minha conta</button>
+              <button class="btn" type="submit">Criar minha conta</button>
             </form>
           </section>
           <div id="feedback" class="feedback" aria-live="polite"></div>
@@ -449,6 +449,13 @@
           ? rawNext.replace(/^\/+/, "")
           : "minha-conta.html",
         f = document.querySelector("#feedback");
+      function validCpf(v) {
+ const n=String(v||"").replace(/\D/g,"");
+ if(!/^\d{11}$/.test(n)||/^(\d)\1{10}$/.test(n))return false;
+ for(const len of [9,10]){let sum=0;for(let i=0;i<len;i++)sum+=Number(n[i])*(len+1-i);if((sum*10%11)%10!==Number(n[len]))return false;}
+ return true;
+}
+      document.getElementById("signup-cpf").addEventListener("input", e => {const n=e.target.value.replace(/\D/g,"").slice(0,11);e.target.value=n.replace(/^(\d{3})(\d)/,"$1.$2").replace(/^(\d{3}\.\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2");});
       function msg(t, c = "") {
         f.textContent = t;
         f.className = "feedback " + c;
@@ -601,13 +608,17 @@
         showBrewing("Criando sua conta RoCoffe...");
         try {
           const n = document.querySelector("#signup-name").value.trim();
-          const w = document.querySelector("#signup-whatsapp").value.trim();
+          const w = document.querySelector("#signup-whatsapp").value.replace(/\D/g,"");
+          const cpf = document.querySelector("#signup-cpf").value.replace(/\D/g,"");
+          if(n.split(/\s+/).length<2) return msg("Informe seu nome completo.", "error");
+          if(!/^\d{10,11}$/.test(w)) return msg("Informe um telefone com DDD válido.", "error");
+          if(!validCpf(cpf)) return msg("Informe um CPF válido.", "error");
           const { data, error } = await supabase.auth.signUp({
             email: document.querySelector("#signup-email").value.trim(),
             password: document.querySelector("#signup-password").value,
             options: {
               emailRedirectTo: `${location.origin}/login.html?next=${encodeURIComponent(next)}`,
-              data: { full_name: n, whatsapp: w },
+              data: { full_name: n, whatsapp: w, cpf },
             },
           });
           if (error) return msg(authMessage(error, "cadastro"), "error");
