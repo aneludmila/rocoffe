@@ -542,7 +542,7 @@
           </div>
           <div class="field" style="margin:20px 0"><label for="shipping-choice">Transportadora e frete</label><select id="shipping-choice" disabled><option value="">Calcule o frete</option></select><p id="shipping-status" role="status" aria-live="polite"></p><button class="btn secondary" id="refresh-shipping" type="button">Calcular novamente</button></div><div class="actions">
             <button class="btn secondary back" data-back="3">Voltar</button
-            ><button class="btn" id="finish" disabled>Ir para o pagamento</button>
+            ><button class="btn" id="finish" disabled>Pagamento em validação</button>
           </div>
         </div>
       </section>
@@ -565,7 +565,7 @@
           <small>Total da primeira edição (com frete)</small><strong id="sum-price">R$ 149</strong>
         </div>
         <p class="note">
-          Primeira edição pelo Asaas. Não há cobrança automática das próximas edições.
+          Frete disponível para consulta. Pagamentos temporariamente indisponíveis enquanto finalizamos a integração Asaas.
         </p>
       </aside>
     </main>
@@ -734,7 +734,7 @@ const money=c=>(c/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})
           $("#shipping-status").textContent=quotes.length?"Escolha a entrega.":data?.message||"Nenhuma opção disponível.";
         }catch(e){if(run===generation)$("#shipping-status").textContent=e.message;}finally{$("#refresh-shipping").disabled=false;}
       }
-      $("#shipping-choice").onchange=()=>{chosen=quotes.find(q=>q.id===$("#shipping-choice").value)||null;$("#finish").disabled=!chosen||busy;update();};
+      $("#shipping-choice").onchange=()=>{chosen=quotes.find(q=>q.id===$("#shipping-choice").value)||null;$("#finish").disabled=true;update();};
       $("#refresh-shipping").onclick=calculateShipping;
       $("#cep").addEventListener("input",()=>{resetQuotes();update();});
       update();
@@ -792,6 +792,7 @@ const money=c=>(c/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})
         step(4);await calculateShipping();
       };
       $("#finish").onclick=async()=>{
+        return; // Pagamentos temporariamente indisponíveis até validação do Asaas.
         if(busy||!user||!chosen)return;
         if(Date.parse(chosen.expires_at)<=Date.now()){await calculateShipping();return;}
         busy=true;$("#finish").disabled=true;showBrewing("Abrindo seu pagamento seguro...");
