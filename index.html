@@ -67,6 +67,10 @@ body{width:100%;overflow-x:clip}main,section,article,.wrap,.plans,.grind-row,.mo
 @media(max-width:760px){.faq-list{border-radius:12px;padding:0 19px}.faq-list summary{font-size:15px;padding:20px 0;gap:16px}.faq-answer{font-size:14px;line-height:1.65;padding:0 0 21px}.faq-note{font-size:11px;margin-top:15px}.faq-section{scroll-snap-align:none}}
 .month-photo{aspect-ratio:1616/973}.month-photo img{object-fit:contain}
 .plan:not(.featured) .plan-visual{background:#4b2a16}.plan:not(.featured) .plan-visual img{object-fit:contain;mix-blend-mode:normal}
+
+.plan:not(.featured) .plan-visual{height:225px;background:#4b2a16;overflow:hidden}
+.plan:not(.featured) .plan-visual img{object-fit:cover;object-position:72% 50%;transform:scale(1.2);transform-origin:72% 50%;mix-blend-mode:normal}
+@media(max-width:760px){.plan:not(.featured) .plan-visual{height:auto;aspect-ratio:1.65}.plan:not(.featured) .plan-visual img{object-position:76% 50%;transform-origin:76% 50%}}
 </style></head>
 <body>
 <svg style="display:none" aria-hidden="true"><defs>
