@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<script id="rocoffee-entry-scroll">
+// Cada entrada na página inicial começa no banner; links internos continuam nativos.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+window.addEventListener('pageshow', function () {
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+});
+</script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RoCoffee — Um encontro com a Amazônia</title>
 <meta name="description" content="Prévia visual da nova RoCoffee. Cafés de Rondônia, origem e descobertas.">
