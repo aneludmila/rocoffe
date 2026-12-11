@@ -74,6 +74,8 @@ body{width:100%;overflow-x:clip}main,section,article,.wrap,.plans,.grind-row,.mo
 
 .plan.featured .plan-visual{height:225px;overflow:hidden;background:#4b2a16}.plan.featured .plan-visual img{object-fit:cover;object-position:66% 57%;mix-blend-mode:normal}
 @media(max-width:760px){.plan.featured .plan-visual{height:auto;aspect-ratio:1.65}.plan.featured .plan-visual img{object-position:68% 57%}}
+
+.brand .brand-logo{display:block;width:215px;height:auto;max-width:100%;object-fit:contain}.nav .brand{flex:0 0 215px}.footer .brand{max-width:240px}.footer .brand-logo{width:240px}@media(max-width:1050px){.nav .brand{flex-basis:175px}.nav .brand-logo{width:175px}}@media(max-width:760px){.nav .brand{flex:0 1 178px;min-width:0}.nav .brand-logo{width:178px}.footer .brand-logo{width:220px}}@media(max-width:359px){.nav .brand{flex-basis:148px}.nav .brand-logo{width:148px}}
 </style></head>
 <body>
 <svg style="display:none" aria-hidden="true"><defs>
@@ -94,7 +96,7 @@ body{width:100%;overflow-x:clip}main,section,article,.wrap,.plans,.grind-row,.mo
 <symbol id="send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4ZM11 13 22 2"/></symbol>
 </defs></svg>
 <header class="header"><div class="announcement"><svg><use href="#truck"/></svg>Frete grátis em compras acima de R$ 150,00 para a região Norte</div><div class="nav wrap">
-<a class="brand" href="#inicio" aria-label="RoCoffee início"><b>RoC<span class="leaf-o">o</span>ffee</b><small>CAFÉS DE RONDÔNIA</small></a>
+<a class="brand" href="#inicio" aria-label="RoCoffee início"><img class="brand-logo" src="rocoffee-logo.webp" width="2048" height="682" alt="RoCoffee — Curadoria de cafés de Rondônia" decoding="async"></a>
 <nav class="nav-links" aria-label="Navegação principal"><a href="#cafes">Cafés</a><a href="#origem">Nossa Origem</a><a href="#clube">Clube de Assinatura</a><a href="#caixa">Kits</a><a href="#contato">Contato</a></nav>
 <div class="nav-actions"><button class="icon-btn" data-action="search" aria-label="Buscar cafés"><svg><use href="#search"/></svg></button><button class="icon-btn account" data-action="account" aria-label="Minha conta"><svg><use href="#user"/></svg></button><button class="icon-btn" data-action="cart" aria-label="Abrir sacola"><svg><use href="#cart"/></svg><span class="count" id="cart-count">0</span></button><button class="icon-btn mobile-toggle" aria-label="Abrir menu" aria-expanded="false"><svg><use href="#menu"/></svg></button></div>
 </div></header>
@@ -133,7 +135,7 @@ body{width:100%;overflow-x:clip}main,section,article,.wrap,.plans,.grind-row,.mo
 <details><summary>Preciso de ajuda com uma compra?</summary><p>Entre em contato pelos canais oficiais divulgados pela RoCoffee. Para agilizar o atendimento, informe seu e-mail de cadastro e o plano escolhido; nunca compartilhe senhas ou dados completos de cartão.</p></details>
 </div></div></section>
 </main>
-<footer id="contato" class="footer"><div class="wrap"><div class="footer-grid"><div><a class="brand" href="#inicio"><b>RoC<span class="leaf-o">o</span>ffee</b><small>CAFÉS DE RONDÔNIA</small></a></div><div><h3>Institucional</h3><a href="#origem">Nossa origem</a><a href="#clube">Clube RoCoffee</a><a href="#caixa">Nossas experiências</a></div><div><h3>Podemos ajudar?</h3><a href="#duvidas">Dúvidas frequentes</a><a href="#" data-action="contact">Fale com a RoCoffee</a><a href="#" data-action="account">Minha conta</a></div><div><h3>O próximo café começa aqui</h3><p>Conheça as edições do clube e acompanhe seus pedidos na sua conta.</p><a class="btn light" href="login.html">Acessar minha conta</a></div></div><div class="footer-bottom"><span>RoCoffee · Cafés de Rondônia</span><span>Feito de origem. Vivido em cada xícara.</span></div></div></footer>
+<footer id="contato" class="footer"><div class="wrap"><div class="footer-grid"><div><a class="brand" href="#inicio"><img class="brand-logo" src="rocoffee-logo.webp" width="2048" height="682" alt="RoCoffee — Curadoria de cafés de Rondônia" decoding="async"></a></div><div><h3>Institucional</h3><a href="#origem">Nossa origem</a><a href="#clube">Clube RoCoffee</a><a href="#caixa">Nossas experiências</a></div><div><h3>Podemos ajudar?</h3><a href="#duvidas">Dúvidas frequentes</a><a href="#" data-action="contact">Fale com a RoCoffee</a><a href="#" data-action="account">Minha conta</a></div><div><h3>O próximo café começa aqui</h3><p>Conheça as edições do clube e acompanhe seus pedidos na sua conta.</p><a class="btn light" href="login.html">Acessar minha conta</a></div></div><div class="footer-bottom"><span>RoCoffee · Cafés de Rondônia</span><span>Feito de origem. Vivido em cada xícara.</span></div></div></footer>
 
 <div class="overlay" id="overlay" hidden><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1"><div class="drawer-top"><h2 id="drawer-title"></h2><button class="icon-btn" id="close-drawer" aria-label="Fechar"><svg><use href="#close"/></svg></button></div><div id="drawer-content"></div></section></div><div class="toast" role="status" hidden></div>
 <script>
