@@ -678,6 +678,10 @@ const money=c=>(c/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})
       }
       function update() {
         const p = $('[name="plano"]:checked').value;
+        const summaryPhoto = document.querySelector(".summary-photo");
+        summaryPhoto.style.backgroundImage = p === "Experiência Amazônica"
+          ? 'url("rocoffee-experiencia-summary.webp")'
+          : 'url("rocoffee-banner-discovery.webp")';
         $("#sum-plan").textContent = p;
         $("#sum-price").textContent = money((p.startsWith("Experiência")?27900:14900)+(chosen?.shipping_cents||0));
         $("#sum-frequency").textContent = $("#frequencia").value;
